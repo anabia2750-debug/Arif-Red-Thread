@@ -19,25 +19,42 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Check Project Files
+        run: |
+          ls -la
+          ls -la proj
+          test -f proj/package.json
+          test -f proj/src/index.ts
+          test -f proj/public/voice.mp3
 
       - name: Install Dependencies
-        run: npm install
+        working-directory: ./proj
+        run: npm install --no-audit --no-fund
 
       - name: Install Remotion Browser
+        working-directory: ./proj
         run: npx remotion browser ensure
 
       - name: Create Output Folder
+        working-directory: ./proj
         run: mkdir -p out
 
       - name: Render Full HD Video
+        working-directory: ./proj
         run: npm run render
+
+      - name: Verify Video
+        working-directory: ./proj
+        run: |
+          test -s out/video.mp4
+          ls -lh out/video.mp4
 
       - name: Upload Rendered Video
         uses: actions/upload-artifact@v4
         with:
           name: Arif-Red-Thread-Full-HD
-          path: out/video.mp4
+          path: proj/out/video.mp4
           if-no-files-found: error
           retention-days: 7
-          
