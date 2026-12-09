@@ -1,0 +1,43 @@
+
+name: Render Arif Red Thread Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Install Remotion Browser
+        run: npx remotion browser ensure
+
+      - name: Create Output Folder
+        run: mkdir -p out
+
+      - name: Render Full HD Video
+        run: npm run render
+
+      - name: Upload Rendered Video
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arif-Red-Thread-Full-HD
+          path: out/video.mp4
+          if-no-files-found: error
+          retention-days: 7
+          
