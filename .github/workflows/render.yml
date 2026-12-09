@@ -21,37 +21,42 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check Project Files
+      - name: Extract Project ZIP
         run: |
-          ls -la
-          ls -la proj
+          set -e
+          test -f proj.zip
+          unzip -o proj.zip -d .
           test -f proj/package.json
           test -f proj/src/index.ts
+          test -f proj/src/Root.tsx
           test -f proj/public/voice.mp3
+          echo "Project extracted successfully"
 
       - name: Install Dependencies
-        working-directory: ./proj
+        working-directory: proj
         run: npm install --no-audit --no-fund
 
       - name: Install Remotion Browser
-        working-directory: ./proj
+        working-directory: proj
         run: npx remotion browser ensure
 
       - name: Create Output Folder
-        working-directory: ./proj
+        working-directory: proj
         run: mkdir -p out
 
       - name: Render Full HD Video
-        working-directory: ./proj
+        working-directory: proj
         run: npm run render
 
-      - name: Verify Video
-        working-directory: ./proj
+      - name: Verify Rendered Video
+        working-directory: proj
         run: |
+          set -e
           test -s out/video.mp4
+          echo "VIDEO RENDER SUCCESSFUL"
           ls -lh out/video.mp4
 
-      - name: Upload Rendered Video
+      - name: Upload Final MP4
         uses: actions/upload-artifact@v4
         with:
           name: Arif-Red-Thread-Full-HD
